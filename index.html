@@ -9,19 +9,19 @@
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
   :root {
-    --primary: #7ECBA1;      /* パステルグリーン */
-    --primary-dark: #5FB386; /* 文字・枠用少し濃いグリーン */
-    --accent: #F6C94E;       /* パステルイエロー */
-    --accent-soft: #FBF2C8;  /* 淡いパステルイエロー */
-    --bg: #FDFBEF;           /* ほんのりクリームイエローの背景 */
+    --primary: #7ECBA1;
+    --primary-dark: #5FB386;
+    --accent: #F6C94E;
+    --accent-soft: #FBF2C8;
+    --bg: #FDFBEF;
     --card: #FFFFFF;
-    --text: #3D4A42;         /* やわらかいダークグリーン系テキスト */
+    --text: #3D4A42;
     --muted: #7B8A80;
     --border: #E6E3CF;
-    --danger: #E58585;       /* やさしいコーラルピンク（お漏らし・夜尿） */
-    --success: #66BB9A;      /* ミントグリーン（漏れなし） */
-    --warning: #F6C94E;      /* パステルイエロー（ちょい漏れ） */
-    --med: #A5C96B;          /* パステルライム（服薬） */
+    --danger: #E58585;
+    --success: #66BB9A;
+    --warning: #F6C94E;
+    --med: #A5C96B;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -87,21 +87,24 @@
     font-weight: bold;
     color: var(--primary-dark);
     margin: 0 0 10px 0;
-  }
-  .row-2 {
     display: flex;
-    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
   }
-  .field-wrap {
-    flex: 1;
-  }
-  .field-label {
+  .refresh-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--primary-dark);
     font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 4px;
-    display: block;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
   }
-  input[type="date"], input[type="time"], input[type="number"], input[type="text"], textarea {
+  .row-2 { display: flex; gap: 10px; }
+  .field-wrap { flex: 1; }
+  .field-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: block; }
+  input[type="date"], input[type="time"], input[type="number"], input[type="text"], input[type="password"], textarea {
     width: 100%;
     padding: 10px;
     border: 1px solid var(--border);
@@ -115,19 +118,9 @@
     border-color: var(--primary);
     box-shadow: 0 0 0 2px rgba(126,203,161,0.2);
   }
-  textarea {
-    resize: vertical;
-    min-height: 60px;
-    font-family: inherit;
-  }
-  .btn-group {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .btn-group.cols-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
+  textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+  .btn-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .btn-group.cols-3 { grid-template-columns: repeat(3, 1fr); }
   .select-btn {
     padding: 12px 8px;
     border: 1px solid var(--border);
@@ -140,32 +133,12 @@
     text-align: center;
     transition: all 0.15s;
   }
-  .select-btn.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  .select-btn[data-val="ちょい漏れ"].active {
-    background: var(--warning);
-    border-color: var(--warning);
-    color: #4A4320;
-  }
+  .select-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .select-btn[data-val="ちょい漏れ"].active { background: var(--warning); border-color: var(--warning); color: #4A4320; }
   .select-btn[data-val="お漏らし"].active,
-  .select-btn[data-val="夜尿"].active {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: #fff;
-  }
-  .select-btn[data-val="漏れなし"].active {
-    background: var(--success);
-    border-color: var(--success);
-    color: #fff;
-  }
-  #med-group .select-btn.active {
-    background: var(--med);
-    border-color: var(--med);
-    color: #fff;
-  }
+  .select-btn[data-val="夜尿"].active { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .select-btn[data-val="漏れなし"].active { background: var(--success); border-color: var(--success); color: #fff; }
+  #med-group .select-btn.active { background: var(--med); border-color: var(--med); color: #fff; }
 
   .submit-btn {
     width: 100%;
@@ -179,13 +152,14 @@
     cursor: pointer;
     box-shadow: 0 3px 8px rgba(126,203,161,0.35);
   }
+  .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
   .submit-btn:active { opacity: 0.85; }
   .toast {
     position: fixed;
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(61,74,66,0.9);
+    background: rgba(61,74,66,0.92);
     color: #fff;
     padding: 10px 20px;
     border-radius: 20px;
@@ -194,22 +168,37 @@
     pointer-events: none;
     transition: opacity 0.3s;
     z-index: 100;
+    white-space: nowrap;
   }
   .toast.show { opacity: 1; }
 
-  /* 履歴・サマリー */
-  .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+  /* ロック画面 */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .lock-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 20px;
+    width: 100%;
+    max-width: 360px;
+    border: 1px solid #F0ECD5;
+    box-shadow: 0 4px 12px rgba(126,203,161,0.18);
     text-align: center;
   }
-  .summary-box {
-    background: var(--bg);
-    border: 1px solid #F0ECD5;
-    padding: 10px 4px;
-    border-radius: 10px;
-  }
+  .lock-title { font-size: 18px; font-weight: bold; color: var(--primary-dark); margin-bottom: 8px; }
+  .lock-desc { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .lock-error { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .summary-box { background: var(--bg); border: 1px solid #F0ECD5; padding: 10px 4px; border-radius: 10px; }
   .summary-num { font-size: 20px; font-weight: bold; color: var(--primary-dark); }
   .summary-num.warn { color: #D4A017; }
   .summary-num.danger { color: #D46A6A; }
@@ -226,32 +215,11 @@
     display: flex;
     justify-content: space-between;
   }
-  .record-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--border);
-  }
+  .record-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .record-item:last-child { border-bottom: none; }
-  .record-time {
-    font-weight: bold;
-    font-size: 14px;
-    width: 50px;
-    flex-shrink: 0;
-    color: var(--primary-dark);
-  }
+  .record-time { font-weight: bold; font-size: 14px; width: 50px; flex-shrink: 0; color: var(--primary-dark); }
   .record-body { flex: 1; font-size: 14px; }
-  .badge {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: bold;
-    color: #fff;
-    margin-right: 4px;
-    margin-bottom: 4px;
-  }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: bold; color: #fff; margin-right: 4px; margin-bottom: 4px; }
   .badge-urine-ok { background: var(--success); }
   .badge-urine-slight { background: var(--warning); color: #4A4320; }
   .badge-urine-leak { background: var(--danger); }
@@ -259,15 +227,7 @@
   .badge-stool { background: #C2A878; }
   .badge-med { background: var(--med); }
   .record-memo { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .delete-btn {
-    background: none;
-    border: none;
-    color: #bbb;
-    font-size: 18px;
-    padding: 0 4px;
-    cursor: pointer;
-  }
-
+  .delete-btn { background: none; border: none; color: #bbb; font-size: 18px; padding: 0 4px; cursor: pointer; }
   .csv-btn {
     width: 100%;
     padding: 12px;
@@ -280,15 +240,31 @@
     cursor: pointer;
     margin-top: 10px;
   }
-  .empty-state {
-    text-align: center;
+  .logout-btn {
+    display: block;
+    margin: 20px auto 0 auto;
+    background: none;
+    border: none;
     color: var(--muted);
-    padding: 32px 0;
-    font-size: 14px;
+    font-size: 12px;
+    text-decoration: underline;
+    cursor: pointer;
   }
+  .empty-state { text-align: center; color: var(--muted); padding: 32px 0; font-size: 14px; }
 </style>
 </head>
 <body>
+
+<!-- 合言葉ロック画面 -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-title">排泄記録ノート</div>
+    <div class="lock-desc">家族用の合言葉を入力してください<br>（1回入力すれば次回から自動で開きます）</div>
+    <input type="password" id="pass-input" placeholder="合言葉を入力">
+    <button class="submit-btn" id="unlock-btn" style="margin-top: 14px;">はじめる</button>
+    <div class="lock-error" id="lock-error"></div>
+  </div>
+</div>
 
 <header>排泄記録ノート</header>
 
@@ -365,8 +341,11 @@
   <!-- 一覧・サマリー画面 -->
   <div id="page-history" class="page">
     <div class="card">
-      <div class="section-title">直近7日間のサマリー</div>
-      <div class="summary-grid" id="summary-grid">
+      <div class="section-title">
+        <span>直近7日間のサマリー</span>
+        <button type="button" class="refresh-btn" id="refresh-btn">更新</button>
+      </div>
+      <div class="summary-grid">
         <div class="summary-box">
           <div class="summary-num" id="sum-stool">0</div>
           <div class="summary-label">排便回数</div>
@@ -385,23 +364,75 @@
 
     <div class="card">
       <div class="section-title">記録一覧（新しい順）</div>
-      <div id="history-list"></div>
+      <div id="history-list"><div class="empty-state">読み込み中...</div></div>
     </div>
+
+    <button type="button" class="logout-btn" id="reset-pass-btn">合言葉をリセットする</button>
   </div>
 </div>
 
 <div class="toast" id="toast">保存しました</div>
 
 <script>
-  const STORAGE_KEY = 'excretion_tracker_records_v1';
-  let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  // ★ここにGASの「ウェブアプリ URL」を貼り付けてください
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbw0ZkhzxlvugN3T9dcsnroyoziJUrjKImV1yEO5iu0i5TBzZSjLXQXSY1pOh4hWG5Q6/exec';
+  const PASS_KEY = 'excretion_tracker_passcode_v1';
 
+  let savedPass = localStorage.getItem(PASS_KEY) || '';
+  let records = [];
   let selectedUrine = '';
   let selectedStoolType = 'なし';
   let selectedStoolAmount = '普通';
   let selectedMeds = [];
 
-  // 初期日時セット
+  // ロック画面制御
+  const lockScreen = document.getElementById('lock-screen');
+  const lockError = document.getElementById('lock-error');
+
+  if (savedPass) {
+    lockScreen.style.display = 'none';
+  }
+
+  document.getElementById('unlock-btn').addEventListener('click', async () => {
+    const input = document.getElementById('pass-input').value.trim();
+    if (!input) {
+      lockError.textContent = '合言葉を入力してください';
+      return;
+    }
+    const btn = document.getElementById('unlock-btn');
+    btn.disabled = true;
+    btn.textContent = '確認中...';
+    lockError.textContent = '';
+
+    try {
+      const res = await fetch(`${GAS_URL}?pass=${encodeURIComponent(input)}`);
+      const data = await res.json();
+      if (data.status === 'ok') {
+        savedPass = input;
+        localStorage.setItem(PASS_KEY, input);
+        records = data.records || [];
+        lockScreen.style.display = 'none';
+        showToast('認証しました');
+      } else {
+        lockError.textContent = '合言葉が違います';
+      }
+    } catch (e) {
+      lockError.textContent = '通信エラーが発生しました';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'はじめる';
+    }
+  });
+
+  document.getElementById('reset-pass-btn').addEventListener('click', () => {
+    if (!confirm('この端末に保存された合言葉をリセットしますか？')) return;
+    localStorage.removeItem(PASS_KEY);
+    savedPass = '';
+    document.getElementById('pass-input').value = '';
+    lockError.textContent = '';
+    lockScreen.style.display = 'flex';
+  });
+
   function setNow() {
     const now = new Date();
     const yyyy = now.getFullYear();
@@ -414,7 +445,6 @@
   }
   setNow();
 
-  // タブ切り替え
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -422,12 +452,13 @@
       tab.classList.add('active');
       document.getElementById(tab.dataset.target).classList.add('active');
       if (tab.dataset.target === 'page-history') {
-        renderHistory();
+        fetchRecords();
       }
     });
   });
 
-  // 尿漏れボタン（再タップで解除可）
+  document.getElementById('refresh-btn').addEventListener('click', fetchRecords);
+
   document.querySelectorAll('#urine-group .select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = btn.dataset.val;
@@ -442,7 +473,6 @@
     });
   });
 
-  // 排便ボタン
   document.querySelectorAll('#stool-type-group .select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#stool-type-group .select-btn').forEach(b => b.classList.remove('active'));
@@ -453,7 +483,6 @@
     });
   });
 
-  // 排便の量ボタン
   document.querySelectorAll('#stool-amount-group .select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#stool-amount-group .select-btn').forEach(b => b.classList.remove('active'));
@@ -462,7 +491,6 @@
     });
   });
 
-  // 服薬ボタン（複数選択可）
   document.querySelectorAll('#med-group .select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = btn.dataset.val;
@@ -476,16 +504,38 @@
     });
   });
 
-  // トースト表示
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2000);
+    setTimeout(() => t.classList.remove('show'), 2200);
   }
 
-  // 保存処理
-  document.getElementById('save-btn').addEventListener('click', () => {
+  async function fetchRecords() {
+    const listEl = document.getElementById('history-list');
+    listEl.innerHTML = '<div class="empty-state">読み込み中...</div>';
+    try {
+      const res = await fetch(`${GAS_URL}?pass=${encodeURIComponent(savedPass)}`);
+      const data = await res.json();
+      if (data.status === 'unauthorized') {
+        localStorage.removeItem(PASS_KEY);
+        savedPass = '';
+        lockError.textContent = '合言葉が変更されました。再入力してください。';
+        lockScreen.style.display = 'flex';
+        return;
+      }
+      if (data.status === 'ok') {
+        records = data.records || [];
+        renderHistory();
+      } else {
+        listEl.innerHTML = '<div class="empty-state">読み込みに失敗しました</div>';
+      }
+    } catch (err) {
+      listEl.innerHTML = '<div class="empty-state">通信エラーが発生しました</div>';
+    }
+  }
+
+  document.getElementById('save-btn').addEventListener('click', async () => {
     const date = document.getElementById('rec-date').value;
     const time = document.getElementById('rec-time').value;
     const urineAmount = document.getElementById('rec-urine-amount').value.trim();
@@ -514,34 +564,53 @@
       memo
     };
 
-    records.push(record);
-    // 日付・時刻の降順でソート
-    records.sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    const saveBtn = document.getElementById('save-btn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = '送信中...';
 
-    // フォームリセット
-    selectedUrine = '';
-    selectedStoolType = 'なし';
-    selectedStoolAmount = '普通';
-    selectedMeds = [];
-    document.querySelectorAll('#urine-group .select-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('rec-urine-amount').value = '';
-    document.getElementById('rec-leak-amount').value = '';
-    document.querySelectorAll('#stool-type-group .select-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === 'なし');
-    });
-    document.querySelectorAll('#stool-amount-group .select-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.val === '普通');
-    });
-    document.getElementById('stool-amount-wrap').style.display = 'none';
-    document.querySelectorAll('#med-group .select-btn').forEach(b => b.classList.remove('active'));
-    document.getElementById('rec-memo').value = '';
-    setNow();
+    try {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add', pass: savedPass, record })
+      });
+      const result = await res.json();
+      if (result.status === 'unauthorized') {
+        localStorage.removeItem(PASS_KEY);
+        savedPass = '';
+        lockError.textContent = '合言葉が違います。再入力してください。';
+        lockScreen.style.display = 'flex';
+        return;
+      }
+      if (result.status !== 'ok') throw new Error('save failed');
 
-    showToast('記録を保存しました');
+      selectedUrine = '';
+      selectedStoolType = 'なし';
+      selectedStoolAmount = '普通';
+      selectedMeds = [];
+      document.querySelectorAll('#urine-group .select-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('rec-urine-amount').value = '';
+      document.getElementById('rec-leak-amount').value = '';
+      document.querySelectorAll('#stool-type-group .select-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === 'なし');
+      });
+      document.querySelectorAll('#stool-amount-group .select-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.val === '普通');
+      });
+      document.getElementById('stool-amount-wrap').style.display = 'none';
+      document.querySelectorAll('#med-group .select-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('rec-memo').value = '';
+      setNow();
+
+      showToast('スプレッドシートに保存しました');
+    } catch (err) {
+      alert('保存に失敗しました。電波状況やGAS_URLを確認してください。');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = '記録を保存する';
+    }
   });
 
-  // 履歴・サマリー描画
   function renderHistory() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -634,15 +703,25 @@
     }[m]));
   }
 
-  window.deleteRecord = function(id) {
+  window.deleteRecord = async function(id) {
     if (!confirm('この記録を削除しますか？')) return;
-    records = records.filter(r => r.id !== id);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    renderHistory();
-    showToast('削除しました');
+    showToast('削除中...');
+    try {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', pass: savedPass, id })
+      });
+      const result = await res.json();
+      if (result.status !== 'ok') throw new Error('delete failed');
+      records = records.filter(r => r.id !== id);
+      renderHistory();
+      showToast('削除しました');
+    } catch (err) {
+      alert('削除に失敗しました。');
+    }
   };
 
-  // CSVダウンロード（BOM付きUTF-8：1日のサマリー＋個別記録）
   document.getElementById('csv-btn').addEventListener('click', () => {
     if (records.length === 0) {
       alert('出力する記録がありません。');
