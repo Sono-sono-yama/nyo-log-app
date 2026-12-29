@@ -6,15 +6,19 @@
 <title>排泄記録ノート</title>
 <style>
   :root {
-    --primary: #4A90E2;
-    --bg: #F5F7FA;
+    --primary: #7ECBA1;      /* パステルグリーン */
+    --primary-dark: #5FB386; /* 文字・枠用少し濃いグリーン */
+    --accent: #F6C94E;       /* パステルイエロー */
+    --accent-soft: #FBF2C8;  /* 淡いパステルイエロー */
+    --bg: #FDFBEF;           /* ほんのりクリームイエローの背景 */
     --card: #FFFFFF;
-    --text: #333333;
-    --muted: #777777;
-    --border: #E0E4E8;
-    --danger: #E53935;
-    --success: #43A047;
-    --warning: #FB8C00;
+    --text: #3D4A42;         /* やわらかいダークグリーン系テキスト */
+    --muted: #7B8A80;
+    --border: #E6E3CF;
+    --danger: #E58585;       /* やさしいコーラルピンク（お漏らし・夜尿） */
+    --success: #66BB9A;      /* ミントグリーン（漏れなし） */
+    --warning: #F6C94E;      /* パステルイエロー（ちょい漏れ） */
+    --med: #A5C96B;          /* パステルライム（服薬） */
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
@@ -35,7 +39,7 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px rgba(126,203,161,0.25);
   }
   .tabs {
     display: flex;
@@ -56,8 +60,9 @@
     border-bottom: 3px solid transparent;
   }
   .tab.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
+    color: var(--primary-dark);
+    border-bottom-color: var(--accent);
+    background-color: #FFFEF7;
   }
   .container {
     max-width: 600px;
@@ -68,29 +73,44 @@
   .page.active { display: block; }
   .card {
     background: var(--card);
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 16px;
     margin-bottom: 16px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1px solid #F0ECD5;
+    box-shadow: 0 2px 6px rgba(126,203,161,0.08);
   }
   .section-title {
     font-size: 14px;
     font-weight: bold;
-    color: var(--muted);
+    color: var(--primary-dark);
     margin: 0 0 10px 0;
   }
-  .datetime-row {
+  .row-2 {
     display: flex;
-    gap: 8px;
+    gap: 10px;
   }
-  input[type="date"], input[type="time"], textarea {
+  .field-wrap {
+    flex: 1;
+  }
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: block;
+  }
+  input[type="date"], input[type="time"], input[type="number"], input[type="text"], textarea {
     width: 100%;
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 16px;
-    background: #fff;
+    background: #FFFEF9;
     color: var(--text);
+  }
+  input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(126,203,161,0.2);
   }
   textarea {
     resize: vertical;
@@ -108,8 +128,8 @@
   .select-btn {
     padding: 12px 8px;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    background: #fff;
+    border-radius: 10px;
+    background: #FFFEF9;
     color: var(--text);
     font-size: 14px;
     font-weight: bold;
@@ -122,10 +142,27 @@
     color: #fff;
     border-color: var(--primary);
   }
-  .select-btn[data-val="ちょい漏れ"].active { background: var(--warning); border-color: var(--warning); }
+  .select-btn[data-val="ちょい漏れ"].active {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #4A4320;
+  }
   .select-btn[data-val="お漏らし"].active,
-  .select-btn[data-val="夜尿"].active { background: var(--danger); border-color: var(--danger); }
-  .select-btn[data-val="正常（トイレ成功）"].active { background: var(--success); border-color: var(--success); }
+  .select-btn[data-val="夜尿"].active {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .select-btn[data-val="漏れなし"].active {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+  #med-group .select-btn.active {
+    background: var(--med);
+    border-color: var(--med);
+    color: #fff;
+  }
 
   .submit-btn {
     width: 100%;
@@ -133,11 +170,11 @@
     background: var(--primary);
     color: #fff;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(74,144,226,0.3);
+    box-shadow: 0 3px 8px rgba(126,203,161,0.35);
   }
   .submit-btn:active { opacity: 0.85; }
   .toast {
@@ -145,7 +182,7 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(0,0,0,0.8);
+    background: rgba(61,74,66,0.9);
     color: #fff;
     padding: 10px 20px;
     border-radius: 20px;
@@ -166,20 +203,22 @@
   }
   .summary-box {
     background: var(--bg);
+    border: 1px solid #F0ECD5;
     padding: 10px 4px;
-    border-radius: 8px;
+    border-radius: 10px;
   }
-  .summary-num { font-size: 20px; font-weight: bold; color: var(--primary); }
-  .summary-num.warn { color: var(--warning); }
-  .summary-num.danger { color: var(--danger); }
+  .summary-num { font-size: 20px; font-weight: bold; color: var(--primary-dark); }
+  .summary-num.warn { color: #D4A017; }
+  .summary-num.danger { color: #D46A6A; }
   .summary-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
   .day-group-title {
     font-size: 14px;
     font-weight: bold;
-    background: #E8EEF5;
+    background: var(--accent-soft);
+    color: #4A4320;
     padding: 6px 12px;
-    border-radius: 6px;
+    border-radius: 8px;
     margin: 16px 0 8px 0;
     display: flex;
     justify-content: space-between;
@@ -197,6 +236,7 @@
     font-size: 14px;
     width: 50px;
     flex-shrink: 0;
+    color: var(--primary-dark);
   }
   .record-body { flex: 1; font-size: 14px; }
   .badge {
@@ -210,14 +250,16 @@
     margin-bottom: 4px;
   }
   .badge-urine-ok { background: var(--success); }
-  .badge-urine-slight { background: var(--warning); }
+  .badge-urine-slight { background: var(--warning); color: #4A4320; }
   .badge-urine-leak { background: var(--danger); }
-  .badge-stool { background: #795548; }
+  .badge-amount { background: #8FA89B; }
+  .badge-stool { background: #C2A878; }
+  .badge-med { background: var(--med); }
   .record-memo { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .delete-btn {
     background: none;
     border: none;
-    color: #aaa;
+    color: #bbb;
     font-size: 18px;
     padding: 0 4px;
     cursor: pointer;
@@ -226,14 +268,14 @@
   .csv-btn {
     width: 100%;
     padding: 12px;
-    background: #fff;
-    color: var(--primary);
+    background: #FFFEF7;
+    color: var(--primary-dark);
     border: 1.5px solid var(--primary);
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 14px;
     font-weight: bold;
     cursor: pointer;
-    margin-top: 8px;
+    margin-top: 10px;
   }
   .empty-state {
     text-align: center;
@@ -257,19 +299,29 @@
   <div id="page-input" class="page active">
     <div class="card">
       <div class="section-title">日時</div>
-      <div class="datetime-row">
+      <div class="row-2">
         <input type="date" id="rec-date">
         <input type="time" id="rec-time">
       </div>
     </div>
 
     <div class="card">
-      <div class="section-title">排尿・尿漏れ</div>
+      <div class="section-title">尿漏れ</div>
       <div class="btn-group" id="urine-group">
-        <button type="button" class="select-btn" data-val="漏れなし">正常（成功）</button>
+        <button type="button" class="select-btn" data-val="漏れなし">漏れなし</button>
         <button type="button" class="select-btn" data-val="ちょい漏れ">ちょい漏れ</button>
         <button type="button" class="select-btn" data-val="お漏らし">お漏らし</button>
         <button type="button" class="select-btn" data-val="夜尿">夜尿</button>
+      </div>
+      <div class="row-2" style="margin-top: 12px;">
+        <div class="field-wrap">
+          <label class="field-label" for="rec-urine-amount">排尿量（mL・任意）</label>
+          <input type="number" id="rec-urine-amount" inputmode="numeric" placeholder="例: 150">
+        </div>
+        <div class="field-wrap">
+          <label class="field-label" for="rec-leak-amount">漏れ量（mL・程度など）</label>
+          <input type="text" id="rec-leak-amount" placeholder="例: 20 / 湿る程度">
+        </div>
       </div>
     </div>
 
@@ -288,6 +340,14 @@
           <button type="button" class="select-btn active" data-val="普通">普通</button>
           <button type="button" class="select-btn" data-val="多">多</button>
         </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">服薬（複数選択可）</div>
+      <div class="btn-group" id="med-group">
+        <button type="button" class="select-btn" data-val="モビコール">モビコール</button>
+        <button type="button" class="select-btn" data-val="浣腸">浣腸</button>
       </div>
     </div>
 
@@ -336,6 +396,7 @@
   let selectedUrine = '';
   let selectedStoolType = 'なし';
   let selectedStoolAmount = '普通';
+  let selectedMeds = [];
 
   // 初期日時セット
   function setNow() {
@@ -363,7 +424,7 @@
     });
   });
 
-  // 排尿ボタン（再タップで解除可）
+  // 尿漏れボタン（再タップで解除可）
   document.querySelectorAll('#urine-group .select-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const val = btn.dataset.val;
@@ -398,6 +459,20 @@
     });
   });
 
+  // 服薬ボタン（複数選択可）
+  document.querySelectorAll('#med-group .select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      if (selectedMeds.includes(val)) {
+        selectedMeds = selectedMeds.filter(m => m !== val);
+        btn.classList.remove('active');
+      } else {
+        selectedMeds.push(val);
+        btn.classList.add('active');
+      }
+    });
+  });
+
   // トースト表示
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -410,14 +485,16 @@
   document.getElementById('save-btn').addEventListener('click', () => {
     const date = document.getElementById('rec-date').value;
     const time = document.getElementById('rec-time').value;
+    const urineAmount = document.getElementById('rec-urine-amount').value.trim();
+    const leakAmount = document.getElementById('rec-leak-amount').value.trim();
     const memo = document.getElementById('rec-memo').value.trim();
 
     if (!date || !time) {
       alert('日付と時刻を入力してください。');
       return;
     }
-    if (!selectedUrine && selectedStoolType === 'なし' && !memo) {
-      alert('排尿・排便・メモのいずれかを入力してください。');
+    if (!selectedUrine && !urineAmount && !leakAmount && selectedStoolType === 'なし' && selectedMeds.length === 0 && !memo) {
+      alert('尿漏れ・排尿量・漏れ量・排便・服薬・メモのいずれかを入力してください。');
       return;
     }
 
@@ -426,8 +503,11 @@
       date,
       time,
       urine: selectedUrine,
+      urineAmount,
+      leakAmount,
       stoolType: selectedStoolType,
       stoolAmount: selectedStoolType === 'なし' ? '' : selectedStoolAmount,
+      meds: [...selectedMeds],
       memo
     };
 
@@ -440,7 +520,10 @@
     selectedUrine = '';
     selectedStoolType = 'なし';
     selectedStoolAmount = '普通';
+    selectedMeds = [];
     document.querySelectorAll('#urine-group .select-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('rec-urine-amount').value = '';
+    document.getElementById('rec-leak-amount').value = '';
     document.querySelectorAll('#stool-type-group .select-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.val === 'なし');
     });
@@ -448,6 +531,7 @@
       b.classList.toggle('active', b.dataset.val === '普通');
     });
     document.getElementById('stool-amount-wrap').style.display = 'none';
+    document.querySelectorAll('#med-group .select-btn').forEach(b => b.classList.remove('active'));
     document.getElementById('rec-memo').value = '';
     setNow();
 
@@ -456,7 +540,6 @@
 
   // 履歴・サマリー描画
   function renderHistory() {
-    // 直近7日間の集計
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const sevenDaysAgo = new Date(today);
@@ -479,7 +562,6 @@
     document.getElementById('sum-leak').textContent = leakCount;
     document.getElementById('sum-night').textContent = nightCount;
 
-    // 日付別リスト描画
     const listEl = document.getElementById('history-list');
     if (records.length === 0) {
       listEl.innerHTML = '<div class="empty-state">まだ記録がありません</div>';
@@ -496,11 +578,12 @@
     Object.keys(grouped).sort((a, b) => b.localeCompare(a)).forEach(date => {
       const items = grouped[date];
       const dayStools = items.filter(i => i.stoolType && i.stoolType !== 'なし').length;
-      const dayLeaks = items.filter(i => i.urine === 'ちょい漏れ' || i.urine === 'お漏らし' || i.urine === '夜尿').length;
+      const dayLeaks = items.filter(i => i.urine === 'ちょい漏れ' || i.urine === 'お漏らし').length;
+      const dayNights = items.filter(i => i.urine === '夜尿').length;
 
       html += `<div class="day-group-title">
         <span>${date}</span>
-        <span style="font-size:12px; color:#555;">排便:${dayStools} / 漏れ:${dayLeaks}</span>
+        <span style="font-size:12px; color:#5A5330;">排便:${dayStools} / 漏れ:${dayLeaks} / 夜尿:${dayNights}</span>
       </div>`;
 
       items.forEach(item => {
@@ -509,14 +592,27 @@
           let cls = 'badge-urine-ok';
           if (item.urine === 'ちょい漏れ') cls = 'badge-urine-slight';
           if (item.urine === 'お漏らし' || item.urine === '夜尿') cls = 'badge-urine-leak';
-          badges += `<span class="badge ${cls}">${item.urine}</span>`;
+          badges += `<span class="badge ${cls}">${escapeHtml(item.urine)}</span>`;
+        }
+        if (item.urineAmount) {
+          badges += `<span class="badge badge-amount">排尿: ${escapeHtml(String(item.urineAmount))}mL</span>`;
+        }
+        if (item.leakAmount) {
+          const val = String(item.leakAmount);
+          const suffix = /^\d+$/.test(val) ? 'mL' : '';
+          badges += `<span class="badge badge-amount">漏れ: ${escapeHtml(val)}${suffix}</span>`;
         }
         if (item.stoolType && item.stoolType !== 'なし') {
-          badges += `<span class="badge badge-stool">便: ${item.stoolType}（${item.stoolAmount}）</span>`;
+          badges += `<span class="badge badge-stool">便: ${escapeHtml(item.stoolType)}（${escapeHtml(item.stoolAmount || '')}）</span>`;
+        }
+        if (item.meds && item.meds.length > 0) {
+          item.meds.forEach(m => {
+            badges += `<span class="badge badge-med">服薬: ${escapeHtml(m)}</span>`;
+          });
         }
 
         html += `<div class="record-item">
-          <div class="record-time">${item.time}</div>
+          <div class="record-time">${escapeHtml(item.time)}</div>
           <div class="record-body">
             <div>${badges}</div>
             ${item.memo ? `<div class="record-memo">${escapeHtml(item.memo)}</div>` : ''}
@@ -530,7 +626,7 @@
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({
+    return String(str).replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
   }
@@ -543,22 +639,64 @@
     showToast('削除しました');
   };
 
-  // CSVダウンロード（BOM付きUTF-8）
+  // CSVダウンロード（BOM付きUTF-8：1日のサマリー＋個別記録）
   document.getElementById('csv-btn').addEventListener('click', () => {
     if (records.length === 0) {
       alert('出力する記録がありません。');
       return;
     }
-    const header = ['日付', '時刻', '排尿・尿漏れ', '排便状態', '排便量', 'メモ'];
+
+    const grouped = {};
+    records.forEach(r => {
+      if (!grouped[r.date]) grouped[r.date] = [];
+      grouped[r.date].push(r);
+    });
+
+    const summaryLines = ['【1日のサマリー】'];
+    Object.keys(grouped).sort((a, b) => b.localeCompare(a)).forEach(dateStr => {
+      const items = grouped[dateStr];
+      const parts = dateStr.split('-');
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+
+      const stoolCount = items.filter(i => i.stoolType && i.stoolType !== 'なし').length;
+      const leakCount = items.filter(i => i.urine === 'ちょい漏れ' || i.urine === 'お漏らし').length;
+      const nightCount = items.filter(i => i.urine === '夜尿').length;
+
+      const medSet = [];
+      items.forEach(i => {
+        if (i.meds && i.meds.length > 0) {
+          i.meds.forEach(m => {
+            if (!medSet.includes(m)) medSet.push(m);
+          });
+        }
+      });
+      const medText = medSet.length > 0 ? medSet.join('・') : 'なし';
+
+      summaryLines.push(`${month}月${day}日 排便：${stoolCount}、漏れ：${leakCount}、夜尿：${nightCount}、服薬：${medText}`);
+    });
+
+    const header = ['日付', '時刻', '尿漏れ', '排尿量(mL)', '漏れ量', '排便状態', '排便量', '服薬', 'メモ'];
     const rows = records.map(r => [
       r.date,
       r.time,
       r.urine || '',
+      r.urineAmount || '',
+      `"${String(r.leakAmount || '').replace(/"/g, '""')}"`,
       r.stoolType || '',
       r.stoolAmount || '',
+      `"${(r.meds || []).join('・')}"`,
       `"${(r.memo || '').replace(/"/g, '""')}"`
     ]);
-    const csvContent = '\uFEFF' + [header.join(','), ...rows.map(e => e.join(','))].join('\n');
+
+    const csvContent = '\uFEFF' + [
+      ...summaryLines,
+      '',
+      '【詳細記録】',
+      header.join(','),
+      ...rows.map(e => e.join(','))
+    ].join('\n');
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
